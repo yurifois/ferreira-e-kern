@@ -1,0 +1,18 @@
+{
+  "name": "landing-ferreira-kern",
+  "version": "1.0.0",
+  "description": "Ferreira & Kern - Escritório de Advocacia",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "edge": "powershell.exe -Command \"Start-Process microsoft-edge:http://localhost:5173\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
