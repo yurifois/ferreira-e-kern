@@ -1,78 +1,77 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // 1. Header Scroll Effect
-    const header = document.getElementById('header');
-    
-    const handleScroll = () => {
-        if (window.scrollY > 50) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
-        }
-    };
+window.siteOk = true;
+document.documentElement.classList.add('js');
 
-    window.addEventListener('scroll', handleScroll);
-    handleScroll(); // Initial check
+const header = document.getElementById('header');
+const botao = document.getElementById('menu-botao');
+const menu = document.getElementById('menu');
+const brasao = document.getElementById('hero-brasao');
+const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
+const telaGrande = window.matchMedia('(min-width: 1025px) and (pointer: fine)');
 
-    // 2. Intersection Observer for Reveal Animations
-    const observerOptions = {
-        root: null,
-        threshold: 0.15,
-        rootMargin: '0px 0px -50px 0px'
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-                // Once it's revealed, we can stop observing it
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-
-    document.querySelectorAll('.reveal-up').forEach(el => {
-        observer.observe(el);
-    });
-
-    // 3. Smooth Scroll for Navigation Links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
-            
-            const targetElement = document.querySelector(targetId);
-            if (targetElement) {
-                const headerOffset = 80;
-                const elementPosition = targetElement.getBoundingClientRect().top;
-                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
-
-    // 4. Mobile Menu Toggle (Simplified)
-    const mobileToggle = document.getElementById('mobile-toggle');
-    const nav = document.querySelector('.desktop-nav');
-    
-    if (mobileToggle) {
-        mobileToggle.addEventListener('click', () => {
-            // This is a placeholder for a more robust mobile menu if needed
-            // For now, it just logs or scrolls to footer
-            document.querySelector('#footer').scrollIntoView({ behavior: 'smooth' });
-        });
+// Cabeçalho que encolhe e parallax leve do brasão (só no computador)
+let agendado = false;
+const aoRolar = () => {
+    agendado = false;
+    const y = window.scrollY;
+    header.classList.toggle('scrolled', y > 50);
+    const parallax = telaGrande.matches && !semMovimento.matches;
+    if (!parallax) brasao.style.transform = '';
+    else if (y < window.innerHeight) brasao.style.transform = `translateY(${(y * 0.12).toFixed(1)}px)`;
+};
+window.addEventListener('scroll', () => {
+    if (!agendado) {
+        agendado = true;
+        requestAnimationFrame(aoRolar);
     }
+}, { passive: true });
+aoRolar();
 
-    // 5. Hero Parallax Effect (Subtle)
-    window.addEventListener('scroll', () => {
-        const scrolled = window.pageYOffset;
-        const hero = document.querySelector('.hero');
-        if (hero) {
-            hero.style.backgroundPositionY = -(scrolled * 0.5) + 'px';
-        }
-    });
+// Entradas ao rolar
+const alvos = document.querySelectorAll('.reveal-up, .encontro');
+if ('IntersectionObserver' in window) {
+    const observador = new IntersectionObserver((itens) => {
+        itens.forEach((item) => {
+            if (!item.isIntersecting) return;
+            item.target.classList.add('active');
+            observador.unobserve(item.target);
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    alvos.forEach((el) => observador.observe(el));
+} else {
+    alvos.forEach((el) => el.classList.add('active'));
+}
+
+// Menu do celular
+const fundo = [document.querySelector('main'), document.getElementById('footer')];
+const abrirMenu = (abrir) => {
+    header.classList.toggle('menu-aberto', abrir);
+    document.body.classList.toggle('travado', abrir);
+    botao.setAttribute('aria-expanded', String(abrir));
+    botao.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu');
+    fundo.forEach((el) => { el.inert = abrir; });
+};
+const aberto = () => header.classList.contains('menu-aberto');
+
+botao.addEventListener('click', () => {
+    abrirMenu(!aberto());
+    if (aberto()) menu.querySelector('a').focus({ preventScroll: true });
 });
+header.addEventListener('click', (e) => {
+    if (aberto() && e.target.closest('a')) abrirMenu(false);
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && aberto()) {
+        abrirMenu(false);
+        botao.focus();
+    }
+});
+window.matchMedia('(min-width: 769px)').addEventListener('change', (e) => {
+    if (e.matches && aberto()) abrirMenu(false);
+});
+
+// Balança 3D: carregada depois da página, só com movimento liberado
+if (!semMovimento.matches) {
+    const carregar = () => import('./balanca3d.js').then((m) => m.iniciarBalanca()).catch(() => {});
+    if (document.readyState === 'complete') carregar();
+    else window.addEventListener('load', carregar);
+}
