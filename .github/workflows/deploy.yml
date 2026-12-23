@@ -1,8 +1,11 @@
-name: Deploy to GitHub Pages
+# O site oficial e https://www.ferreiraekernadv.com.br (Vercel).
+# O GitHub Pages nao guarda mais copia do site: so encaminha para o dominio.
+name: GitHub Pages encaminha para o dominio
 
 on:
   push:
     branches: ["main"]
+    paths: [".github/workflows/deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -21,17 +24,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-      - name: Install dependencies
-        run: npm install
-      - name: Build
-        run: npm run build
+      - name: Pagina de encaminhamento
+        run: |
+          mkdir dist
+          cat > dist/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <meta charset="UTF-8">
+          <title>Ferreira &amp; Kern</title>
+          <link rel="canonical" href="https://www.ferreiraekernadv.com.br/">
+          <meta http-equiv="refresh" content="0; url=https://www.ferreiraekernadv.com.br/">
+          <a href="https://www.ferreiraekernadv.com.br/">Ir para o site do Ferreira &amp; Kern</a>
+          </html>
+          EOF
+          cp dist/index.html dist/404.html
       - name: Setup Pages
         uses: actions/configure-pages@v4
       - name: Upload artifact
