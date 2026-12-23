@@ -2,6 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "ferreira-e-kern.vercel.app"
+        }
+      ],
+      "destination": "https://www.ferreiraekernadv.com.br/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
